@@ -46,6 +46,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   </div>
   <div class="metric"><div class="label">Cronômetro</div><div class="value" id="timer">00:00</div></div>
   <div class="metric"><div class="label">Ritmo médio</div><div class="value" id="pace">--:--</div><div class="unit">min/km</div></div>
+  <div class="metric"><div class="label">Velocidade atual</div><div class="value" id="speed">0.0</div><div class="unit">km/h</div></div>
  </div>
 </section>
 
@@ -73,7 +74,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 (() => {
  const TARGET=2000, LIMIT=12*60*1000;
  const $=id=>document.getElementById(id);
- let watchId=null, running=false, finished=false, elapsed=0, startedAt=0, distance=0, lastPos=null, lastAcceptedAt=0, audioCtx=null;
+ let watchId=null, running=false, finished=false, elapsed=0, startedAt=0, distance=0, lastPos=null, lastAcceptedAt=0, audioCtx=null, currentSpeed=0;
  const fmtTime=ms=>{let s=Math.floor(ms/1000),m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')};
  const fmtPace=ms=>{let total=Math.round(ms/60000);return String(Math.floor(total)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')};
  function currentElapsed(){return elapsed+(running?Date.now()-startedAt:0)}
@@ -82,6 +83,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   $('timer').textContent=fmtTime(currentElapsed());
   $('bar').style.width=Math.min(100,distance/TARGET*100)+'%';
   $('pace').textContent=distance>0?fmtPace(currentElapsed()/(distance/1000)):'--:--';
+  $('speed').textContent=currentSpeed.toFixed(1);
  }
  function status(s){$('status').textContent=s}
  function sound(){
@@ -121,11 +123,21 @@ button:disabled{opacity:.4;cursor:not-allowed}
   if(!running||finished)return;
   const c=pos.coords, now=Date.now();
   if(c.accuracy>35){status('GPS impreciso ('+Math.round(c.accuracy)+' m). Procurando sinal melhor…');return}
+  let calculatedSpeed=null;
   if(lastPos){
    const delta=haversine(lastPos,c);
    const seconds=Math.max((now-lastAcceptedAt)/1000,1);
    // Reject implausible GPS jumps and tiny drift while stationary.
-   if(delta>0.8 && delta/seconds<7.5) distance+=delta;
+   if(delta>0.8 && delta/seconds<7.5) {
+    distance+=delta;
+    calculatedSpeed=(delta/seconds)*3.6;
+   }
+  }
+  // Prefer the speed supplied by GPS; use position-to-position calculation as fallback.
+  if(c.speed!==null && c.speed!==undefined && Number.isFinite(c.speed) && c.speed>=0) {
+   currentSpeed=c.speed*3.6;
+  } else if(calculatedSpeed!==null) {
+   currentSpeed=calculatedSpeed;
   }
   lastPos={latitude:c.latitude,longitude:c.longitude};lastAcceptedAt=now;
   render();
@@ -162,7 +174,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
   watchId=navigator.geolocation.watchPosition(onPosition,onError,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
  }
  function reset(){
-  stopGPS();running=false;finished=false;elapsed=0;startedAt=0;distance=0;lastPos=null;lastAcceptedAt=0;
+  stopGPS();running=false;finished=false;elapsed=0;startedAt=0;distance=0;lastPos=null;lastAcceptedAt=0;currentSpeed=0;
   $('start').disabled=false;$('pause').disabled=true;$('resume').disabled=true;
   $('result').textContent='Aguardando a corrida…';$('result').className='result';
   status('Pronto. Toque em START e permita o acesso à localização.');render();
