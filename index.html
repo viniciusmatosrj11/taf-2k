@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,9 +8,12 @@
 <title>TAF 2 KM</title>
 <style>
 :root{color-scheme:dark;--bg:#101827;--panel:#1b2738;--muted:#9fb0c5;--green:#34d399;--red:#fb7185;--blue:#60a5fa}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101827,#17263a);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f8fafc;min-height:100vh}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#101827,#17263a);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f8fafc;min-height:100vh}
 main{max-width:520px;margin:auto;padding:22px 18px 32px}
-header{text-align:center;margin:8px 0 22px}h1{font-size:25px;margin:0 0 5px;letter-spacing:.5px}header p{margin:0;color:var(--muted);font-size:14px}
+header{text-align:center;margin:8px 0 22px}
+h1{font-size:25px;margin:0 0 5px;letter-spacing:.5px}
+header p{margin:0;color:var(--muted);font-size:14px}
 .card{background:rgba(27,39,56,.96);border:1px solid #304158;border-radius:20px;padding:19px;margin-bottom:14px;box-shadow:0 12px 30px #0003}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .metric{text-align:center;padding:15px 8px;background:#111d2d;border-radius:15px}
@@ -22,167 +26,409 @@ header{text-align:center;margin:8px 0 22px}h1{font-size:25px;margin:0 0 5px;lett
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{border:0;border-radius:14px;padding:16px 12px;font-size:16px;font-weight:750;color:#07111e;background:#34d399;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.4;cursor:not-allowed}
-.secondary{background:#334155;color:#f8fafc}.danger{background:#fb7185;color:#250810}
+.secondary{background:#334155;color:#f8fafc}
+.danger{background:#fb7185;color:#250810}
 .status{text-align:center;font-size:14px;color:var(--muted);min-height:22px;margin:10px 0 0}
 .result{text-align:center;font-size:18px;font-weight:750;line-height:1.4}
-.result.good{color:var(--green)}.result.bad{color:var(--red)}
+.result.good{color:var(--green)}
+.result.bad{color:var(--red)}
 .note{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
 .smallrow{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-top:12px}
-#soundBtn{width:100%;margin-top:10px}
+#soundBtn,#shareBtn{width:100%;margin-top:10px}
 @media(max-width:360px){main{padding:15px 12px}.card{padding:15px}.value{font-size:30px}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>TAF • CORRIDA 2 KM</h1><p>Odômetro GPS e cronômetro</p></header>
+
+<header>
+<h1>TAF • CORRIDA 2 KM</h1>
+<p>Odômetro GPS e cronômetro</p>
+</header>
 
 <section class="card">
- <div class="grid">
-  <div class="metric distance" style="grid-column:1/-1">
-   <div class="label">Distância percorrida</div>
-   <div class="value"><span id="distance">0.00</span> <span class="unit">km</span></div>
-   <div class="progress"><div class="bar" id="bar"></div></div>
-   <div class="smallrow"><span>0 km</span><strong>Meta: 2,00 km</strong></div>
-  </div>
-  <div class="metric"><div class="label">Cronômetro</div><div class="value" id="timer">00:00</div></div>
-  <div class="metric"><div class="label">Ritmo médio</div><div class="value" id="pace">--:--</div><div class="unit">min/km</div></div>
-  <div class="metric"><div class="label">Velocidade atual</div><div class="value" id="speed">0.0</div><div class="unit">km/h</div></div>
- </div>
+<div class="grid">
+<div class="metric distance" style="grid-column:1/-1">
+<div class="label">Distância percorrida</div>
+<div class="value"><span id="distance">0.00</span> <span class="unit">km</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="smallrow"><span>0 km</span><strong>Meta: 2,00 km</strong></div>
+</div>
+
+<div class="metric">
+<div class="label">Cronômetro</div>
+<div class="value" id="timer">00:00</div>
+</div>
+
+<div class="metric">
+<div class="label">Ritmo médio</div>
+<div class="value" id="pace">--:--</div>
+<div class="unit">min/km</div>
+</div>
+
+<div class="metric">
+<div class="label">Velocidade atual</div>
+<div class="value" id="speed">0.0</div>
+<div class="unit">km/h</div>
+</div>
+</div>
 </section>
 
 <section class="card">
- <div class="actions">
-  <button id="start">▶ START</button>
-  <button id="pause" class="secondary" disabled>Ⅱ PAUSAR</button>
-  <button id="resume" class="secondary" disabled>▶ CONTINUAR</button>
-  <button id="reset" class="danger">↻ ZERAR</button>
- </div>
- <p class="status" id="status">Pronto. Toque em START e permita o acesso à localização.</p>
+<div class="actions">
+<button id="start">▶ START</button>
+<button id="pause" class="secondary" disabled>Ⅱ PAUSAR</button>
+<button id="resume" class="secondary" disabled>▶ CONTINUAR</button>
+<button id="reset" class="danger">↻ ZERAR</button>
+</div>
+<p class="status" id="status">Pronto. Toque em START e permita o acesso à localização.</p>
 </section>
 
 <section class="card">
- <div class="label" style="text-align:center;margin-bottom:10px">Resultado dos 2 quilômetros</div>
- <div class="result" id="result">Aguardando a corrida…</div>
- <button id="soundBtn" class="secondary">🔊 TESTAR AVISO SONORO</button>
+<div class="label" style="text-align:center;margin-bottom:10px">Resultado dos 2 quilômetros</div>
+<div class="result" id="result">Aguardando a corrida…</div>
+<button id="soundBtn" class="secondary">🔊 TESTAR AVISO SONORO</button>
+<button id="shareBtn" class="secondary">📤 COMPARTILHAR RESULTADO</button>
 </section>
 
 <section class="card">
- <p class="note"><strong>Importante:</strong> mantenha o GPS e a tela ativos durante a corrida. O cálculo usa a localização do celular e pode variar conforme o sinal. Permita localização precisa e, se possível, deixe o navegador aberto em primeiro plano. O aviso toca ao atingir 2 km e informa se o tempo ficou abaixo ou acima de 12 minutos.</p>
+<p class="note"><strong>Importante:</strong> mantenha o GPS e a tela ativos durante a corrida. O cálculo usa a localização do celular e pode variar conforme o sinal. Permita localização precisa e, se possível, deixe o navegador aberto em primeiro plano. O aviso toca ao atingir 2 km e informa se o tempo ficou abaixo ou acima de 12 minutos.</p>
 </section>
+
 </main>
+
 <script>
 (() => {
- const TARGET=2000, LIMIT=12*60*1000;
- const $=id=>document.getElementById(id);
- let watchId=null, running=false, finished=false, elapsed=0, startedAt=0, distance=0, lastPos=null, lastAcceptedAt=0, audioCtx=null, currentSpeed=0;
- const fmtTime=ms=>{let s=Math.floor(ms/1000),m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')};
- const fmtPace=ms=>{let total=Math.round(ms/60000);return String(Math.floor(total)).padStart(2,'0')+':'+String(total%60).padStart(2,'0')};
- function currentElapsed(){return elapsed+(running?Date.now()-startedAt:0)}
- function render(){
-  $('distance').textContent=(distance/1000).toFixed(2);
-  $('timer').textContent=fmtTime(currentElapsed());
-  $('bar').style.width=Math.min(100,distance/TARGET*100)+'%';
-  $('pace').textContent=distance>0?fmtPace(currentElapsed()/(distance/1000)):'--:--';
-  $('speed').textContent=currentSpeed.toFixed(1);
- }
- function status(s){$('status').textContent=s}
- function sound(){
-  try{
-   const Ctx=window.AudioContext||window.webkitAudioContext;
-   if(!Ctx){status('Áudio não suportado neste navegador.');return}
-   audioCtx=audioCtx||new Ctx(); if(audioCtx.state==='suspended')audioCtx.resume();
-   [0,0.25,0.5].forEach((delay,i)=>{
-    const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-    osc.type='sine';osc.frequency.value=i===1?1100:880;
-    gain.gain.setValueAtTime(0.0001,audioCtx.currentTime+delay);
-    gain.gain.exponentialRampToValueAtTime(.35,audioCtx.currentTime+delay+.02);
-    gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+.19);
-    osc.connect(gain);gain.connect(audioCtx.destination);osc.start(audioCtx.currentTime+delay);osc.stop(audioCtx.currentTime+delay+.2);
-   });
-   if(navigator.vibrate)navigator.vibrate([250,120,250,120,500]);
-  }catch(e){status('Não foi possível reproduzir o som. Verifique o volume do celular.')}
- }
- function stopGPS(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}}
- function finish(){
-  if(finished)return;
-  finished=true;running=false;elapsed=currentElapsed();stopGPS();render();
-  const under=elapsed<LIMIT;
-  $('result').textContent=under?'APROVADO NO TEMPO: abaixo de 12 minutos!':'ACIMA DO LIMITE: 12 minutos ou mais.';
-  $('result').className='result '+(under?'good':'bad');
-  status('Meta de 2 km concluída em '+fmtTime(elapsed)+'.');
-  $('start').disabled=true;$('pause').disabled=true;$('resume').disabled=true;
-  sound();
- }
- function haversine(a,b){
-  const rad=x=>x*Math.PI/180,R=6371000;
-  const dLat=rad(b.latitude-a.latitude),dLon=rad(b.longitude-a.longitude);
-  const x=Math.sin(dLat/2)**2+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*Math.sin(dLon/2)**2;
-  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
- }
- function onPosition(pos){
-  if(!running||finished)return;
-  const c=pos.coords, now=Date.now();
-  if(c.accuracy>35){status('GPS impreciso ('+Math.round(c.accuracy)+' m). Procurando sinal melhor…');return}
-  let calculatedSpeed=null;
-  if(lastPos){
-   const delta=haversine(lastPos,c);
-   const seconds=Math.max((now-lastAcceptedAt)/1000,1);
-   // Reject implausible GPS jumps and tiny drift while stationary.
-   if(delta>0.8 && delta/seconds<7.5) {
-    distance+=delta;
-    calculatedSpeed=(delta/seconds)*3.6;
-   }
-  }
-  // Prefer the speed supplied by GPS; use position-to-position calculation as fallback.
-  if(c.speed!==null && c.speed!==undefined && Number.isFinite(c.speed) && c.speed>=0) {
-   currentSpeed=c.speed*3.6;
-  } else if(calculatedSpeed!==null) {
-   currentSpeed=calculatedSpeed;
-  }
-  lastPos={latitude:c.latitude,longitude:c.longitude};lastAcceptedAt=now;
-  render();
-  status('GPS ativo • precisão aproximada de '+Math.round(c.accuracy)+' m');
-  if(distance>=TARGET)finish();
- }
- function onError(err){
-  const messages={1:'Permissão de localização negada. Libere a localização para este site nas configurações do navegador.',2:'Sinal de GPS indisponível. Vá para uma área aberta e tente novamente.',3:'Tempo esgotado ao obter GPS. Verifique a localização.'};
-  status(messages[err.code]||'Erro ao acessar o GPS.');
- }
- function start(){
-  if(!navigator.geolocation){status('Este navegador não oferece geolocalização.');return}
-  // Initialize audio during the user's tap so the finish alert can play.
-  try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx){audioCtx=audioCtx||new Ctx();audioCtx.resume()}}catch(e){}
-  if(!running){
-   running=true;startedAt=Date.now();lastPos=null;lastAcceptedAt=0;
-   $('start').disabled=true;$('pause').disabled=false;$('resume').disabled=true;
-   status('Buscando sinal GPS… comece a correr quando a distância começar a atualizar.');
-   watchId=navigator.geolocation.watchPosition(onPosition,onError,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
-  }
- }
- function pause(){
-  if(!running)return;
-  elapsed=currentElapsed();running=false;stopGPS();lastPos=null;
-  $('pause').disabled=true;$('resume').disabled=false;
-  status('Pausado. Toque em CONTINUAR para retomar.');
-  render();
- }
- function resume(){
-  if(running||finished)return;
-  running=true;startedAt=Date.now();lastPos=null;lastAcceptedAt=0;
-  $('pause').disabled=false;$('resume').disabled=true;
-  status('Retomando GPS…');
-  watchId=navigator.geolocation.watchPosition(onPosition,onError,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
- }
- function reset(){
-  stopGPS();running=false;finished=false;elapsed=0;startedAt=0;distance=0;lastPos=null;lastAcceptedAt=0;currentSpeed=0;
-  $('start').disabled=false;$('pause').disabled=true;$('resume').disabled=true;
-  $('result').textContent='Aguardando a corrida…';$('result').className='result';
-  status('Pronto. Toque em START e permita o acesso à localização.');render();
- }
- $('start').addEventListener('click',start);$('pause').addEventListener('click',pause);
- $('resume').addEventListener('click',resume);$('reset').addEventListener('click',reset);
- $('soundBtn').addEventListener('click',sound);
- setInterval(()=>{if(running)render()},250);render();
+const TARGET=2000, LIMIT=12*60*1000;
+const $=id=>document.getElementById(id);
+
+let watchId=null;
+let running=false;
+let finished=false;
+let elapsed=0;
+let startedAt=0;
+let distance=0;
+let lastPos=null;
+let lastAcceptedAt=0;
+let audioCtx=null;
+let currentSpeed=0;
+
+const fmtTime=ms=>{
+let s=Math.floor(ms/1000);
+let m=Math.floor(s/60);
+let r=s%60;
+return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0');
+};
+
+const fmtPace=ms=>{
+let total=Math.round(ms/60000);
+return String(Math.floor(total)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+};
+
+function currentElapsed(){
+return elapsed+(running?Date.now()-startedAt:0);
+}
+
+function render(){
+$('distance').textContent=(distance/1000).toFixed(2);
+$('timer').textContent=fmtTime(currentElapsed());
+$('bar').style.width=Math.min(100,distance/TARGET*100)+'%';
+$('pace').textContent=distance>0?fmtPace(currentElapsed()/(distance/1000)):'--:--';
+$('speed').textContent=currentSpeed.toFixed(1);
+}
+
+function status(s){
+$('status').textContent=s;
+}
+
+function sound(){
+try{
+const Ctx=window.AudioContext||window.webkitAudioContext;
+if(!Ctx){status('Áudio não suportado neste navegador.');return;}
+audioCtx=audioCtx||new Ctx();
+if(audioCtx.state==='suspended')audioCtx.resume();
+
+[0,0.25,0.5].forEach((delay,i)=>{
+const osc=audioCtx.createOscillator();
+const gain=audioCtx.createGain();
+osc.type='sine';
+osc.frequency.value=i===1?1100:880;
+gain.gain.setValueAtTime(0.0001,audioCtx.currentTime+delay);
+gain.gain.exponentialRampToValueAtTime(.35,audioCtx.currentTime+delay+.02);
+gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+.19);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(audioCtx.currentTime+delay);
+osc.stop(audioCtx.currentTime+delay+.2);
+});
+
+if(navigator.vibrate)navigator.vibrate([250,120,250,120,500]);
+}catch(e){
+status('Não foi possível reproduzir o som. Verifique o volume do celular.');
+}
+}
+
+function stopGPS(){
+if(watchId!==null){
+navigator.geolocation.clearWatch(watchId);
+watchId=null;
+}
+}
+
+function finish(){
+if(finished)return;
+finished=true;
+running=false;
+elapsed=currentElapsed();
+stopGPS();
+render();
+
+const under=elapsed<LIMIT;
+
+$('result').textContent=under?
+'APROVADO NO TEMPO: abaixo de 12 minutos!':
+'ACIMA DO LIMITE: 12 minutos ou mais.';
+
+$('result').className='result '+(under?'good':'bad');
+
+status('Meta de 2 km concluída em '+fmtTime(elapsed)+'.');
+
+$('start').disabled=true;
+$('pause').disabled=true;
+$('resume').disabled=true;
+
+sound();
+}
+
+function haversine(a,b){
+const rad=x=>x*Math.PI/180;
+const R=6371000;
+const dLat=rad(b.latitude-a.latitude);
+const dLon=rad(b.longitude-a.longitude);
+const x=Math.sin(dLat/2)**2+
+Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*
+Math.sin(dLon/2)**2;
+return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+
+function onPosition(pos){
+if(!running||finished)return;
+
+const c=pos.coords;
+const now=Date.now();
+
+if(c.accuracy>35){
+status('GPS impreciso ('+Math.round(c.accuracy)+' m). Procurando sinal melhor…');
+return;
+}
+
+let calculatedSpeed=null;
+
+if(lastPos){
+const delta=haversine(lastPos,c);
+const seconds=Math.max((now-lastAcceptedAt)/1000,1);
+
+if(delta>0.8 && delta/seconds<7.5){
+distance+=delta;
+calculatedSpeed=(delta/seconds)*3.6;
+}
+}
+
+if(c.speed!==null && c.speed!==undefined &&
+Number.isFinite(c.speed) && c.speed>=0){
+currentSpeed=c.speed*3.6;
+}else if(calculatedSpeed!==null){
+currentSpeed=calculatedSpeed;
+}
+
+lastPos={latitude:c.latitude,longitude:c.longitude};
+lastAcceptedAt=now;
+
+render();
+status('GPS ativo • precisão aproximada de '+Math.round(c.accuracy)+' m');
+
+if(distance>=TARGET)finish();
+}
+
+function onError(err){
+const messages={
+1:'Permissão de localização negada. Libere a localização para este site nas configurações do navegador.',
+2:'Sinal de GPS indisponível. Vá para uma área aberta e tente novamente.',
+3:'Tempo esgotado ao obter GPS. Verifique a localização.'
+};
+status(messages[err.code]||'Erro ao acessar o GPS.');
+}
+
+function start(){
+if(!navigator.geolocation){
+status('Este navegador não oferece geolocalização.');
+return;
+}
+
+try{
+const Ctx=window.AudioContext||window.webkitAudioContext;
+if(Ctx){
+audioCtx=audioCtx||new Ctx();
+audioCtx.resume();
+}
+}catch(e){}
+
+if(!running){
+running=true;
+startedAt=Date.now();
+lastPos=null;
+lastAcceptedAt=0;
+
+$('start').disabled=true;
+$('pause').disabled=false;
+$('resume').disabled=true;
+
+status('Buscando sinal GPS… comece a correr quando a distância começar a atualizar.');
+
+watchId=navigator.geolocation.watchPosition(
+onPosition,
+onError,
+{enableHighAccuracy:true,maximumAge:0,timeout:20000}
+);
+}
+}
+
+function pause(){
+if(!running)return;
+
+elapsed=currentElapsed();
+running=false;
+stopGPS();
+lastPos=null;
+
+$('pause').disabled=true;
+$('resume').disabled=false;
+
+status('Pausado. Toque em CONTINUAR para retomar.');
+render();
+}
+
+function resume(){
+if(running||finished)return;
+
+running=true;
+startedAt=Date.now();
+lastPos=null;
+lastAcceptedAt=0;
+
+$('pause').disabled=false;
+$('resume').disabled=true;
+
+status('Retomando GPS…');
+
+watchId=navigator.geolocation.watchPosition(
+onPosition,
+onError,
+{enableHighAccuracy:true,maximumAge:0,timeout:20000}
+);
+}
+
+function reset(){
+stopGPS();
+running=false;
+finished=false;
+elapsed=0;
+startedAt=0;
+distance=0;
+lastPos=null;
+lastAcceptedAt=0;
+currentSpeed=0;
+
+$('start').disabled=false;
+$('pause').disabled=true;
+$('resume').disabled=true;
+
+$('result').textContent='Aguardando a corrida…';
+$('result').className='result';
+
+status('Pronto. Toque em START e permita o acesso à localização.');
+render();
+}
+
+/* COMPARTILHAMENTO DOS DADOS DA CORRIDA */
+
+async function shareResult(){
+
+const totalTime=currentElapsed();
+
+if(distance<=0 && totalTime<=0){
+status('Faça uma corrida antes de compartilhar o resultado.');
+return;
+}
+
+const km=(distance/1000).toFixed(2).replace('.',',');
+const pace=distance>0?
+fmtPace(totalTime/(distance/1000)):'--:--';
+
+const averageSpeed=totalTime>0?
+(distance/1000)/(totalTime/3600000):0;
+
+let outcome;
+
+if(distance>=TARGET){
+outcome=totalTime<LIMIT?
+'APROVADO — abaixo de 12 minutos!':
+'ACIMA DO LIMITE — 12 minutos ou mais.';
+}else{
+outcome='Corrida parcial — meta de 2 km não concluída.';
+}
+
+const shareText=[
+'🏃 MEU RESULTADO — TAF 2 KM',
+'',
+'📍 Distância: '+km+' km',
+'⏱️ Tempo: '+fmtTime(totalTime),
+'⚡ Ritmo médio: '+pace+' min/km',
+'🚀 Velocidade média: '+averageSpeed.toFixed(1).replace('.',',')+' km/h',
+'🏁 Resultado: '+outcome,
+'📅 Data: '+new Date().toLocaleString('pt-BR'),
+'',
+'Treino registrado pelo TAF • CORRIDA 2 KM'
+].join('\n');
+
+try{
+
+if(navigator.share){
+await navigator.share({
+title:'Meu resultado — TAF 2 KM',
+text:shareText
+});
+
+}else if(navigator.clipboard && window.isSecureContext){
+await navigator.clipboard.writeText(shareText);
+status('Resultado copiado! Cole no WhatsApp ou na rede social.');
+
+}else{
+window.prompt('Copie o resultado da corrida:',shareText);
+}
+
+}catch(err){
+if(err.name!=='AbortError'){
+status('Não foi possível compartilhar. Tente novamente.');
+}
+}
+}
+
+/* BOTÕES */
+
+$('start').addEventListener('click',start);
+$('pause').addEventListener('click',pause);
+$('resume').addEventListener('click',resume);
+$('reset').addEventListener('click',reset);
+$('soundBtn').addEventListener('click',sound);
+$('shareBtn').addEventListener('click',shareResult);
+
+setInterval(()=>{
+if(running)render();
+},250);
+
+render();
+
 })();
 </script>
 </body>
