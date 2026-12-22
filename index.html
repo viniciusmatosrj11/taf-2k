@@ -1,434 +1,223 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>TAF 2 KM</title>
 <style>
-:root{color-scheme:dark;--bg:#101827;--panel:#1b2738;--muted:#9fb0c5;--green:#34d399;--red:#fb7185;--blue:#60a5fa}
+:root{color-scheme:dark;--muted:#9fb0c5;--green:#34d399;--red:#fb7185}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#101827,#17263a);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f8fafc;min-height:100vh}
-main{max-width:520px;margin:auto;padding:22px 18px 32px}
-header{text-align:center;margin:8px 0 22px}
-h1{font-size:25px;margin:0 0 5px;letter-spacing:.5px}
-header p{margin:0;color:var(--muted);font-size:14px}
-.card{background:rgba(27,39,56,.96);border:1px solid #304158;border-radius:20px;padding:19px;margin-bottom:14px;box-shadow:0 12px 30px #0003}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.metric{text-align:center;padding:15px 8px;background:#111d2d;border-radius:15px}
-.label{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
-.value{font-variant-numeric:tabular-nums;font-size:clamp(27px,8vw,38px);font-weight:750;margin-top:5px}
-.distance .value{font-size:48px;color:var(--green)}
-.unit{font-size:13px;color:var(--muted);font-weight:500}
-.progress{height:10px;background:#334155;border-radius:20px;overflow:hidden;margin-top:13px}
-.bar{height:100%;width:0;background:linear-gradient(90deg,#34d399,#60a5fa);transition:width .2s}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{border:0;border-radius:14px;padding:16px 12px;font-size:16px;font-weight:750;color:#07111e;background:#34d399;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.4;cursor:not-allowed}
-.secondary{background:#334155;color:#f8fafc}
-.danger{background:#fb7185;color:#250810}
-.status{text-align:center;font-size:14px;color:var(--muted);min-height:22px;margin:10px 0 0}
-.result{text-align:center;font-size:18px;font-weight:750;line-height:1.4}
-.result.good{color:var(--green)}
-.result.bad{color:var(--red)}
-.note{font-size:12px;line-height:1.5;color:var(--muted);margin:0}
-.smallrow{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-top:12px}
-#soundBtn,#shareBtn{width:100%;margin-top:10px}
-@media(max-width:360px){main{padding:15px 12px}.card{padding:15px}.value{font-size:30px}}
+body{margin:0;background:#101827;font-family:system-ui,sans-serif;color:#f8fafc}
+main{max-width:520px;margin:auto;padding:18px 16px 32px;text-align:center}
+h1{font-size:23px;margin:4px 0 14px}
+.card{background:#1b2738;border-radius:18px;padding:16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{grid-column:1/-1}
+small{color:var(--muted);font-size:13px}
+b{display:block;font-size:36px;font-variant-numeric:tabular-nums}
+.big b{font-size:64px;color:var(--green)}
+progress{width:100%;height:12px;accent-color:var(--green)}
+button{border:0;border-radius:14px;padding:18px 10px;font-size:16px;font-weight:750;background:#334155;color:#f8fafc;touch-action:manipulation}
+button:disabled{opacity:.35}
+#start{background:var(--green);color:#07111e}
+#reset{background:var(--red);color:#250810}
+p{font-size:14px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+#result{font-size:19px;font-weight:750;margin-bottom:10px}
+.wide{width:100%;margin-top:8px}
 </style>
 </head>
 <body>
 <main>
-
-<header>
-<h1>TAF • CORRIDA 2 KM</h1>
-<p>Odômetro GPS e cronômetro</p>
-</header>
-
+<h1>TAF • Corrida 2 km</h1>
+<section class="card grid">
+<div class="big"><small>Distância (km)</small><b id="distance">0,00</b><progress id="bar" max="2000" value="0"></progress></div>
+<div class="big"><small>Tempo (meta: menos de 12:00)</small><b id="timer" style="color:#f8fafc">00:00</b></div>
+<div><small>Ritmo médio (min/km)</small><b id="pace">--:--</b></div>
+<div><small>Velocidade (km/h)</small><b id="speed">0,0</b></div>
+</section>
 <section class="card">
 <div class="grid">
-<div class="metric distance" style="grid-column:1/-1">
-<div class="label">Distância percorrida</div>
-<div class="value"><span id="distance">0.00</span> <span class="unit">km</span></div>
-<div class="progress"><div class="bar" id="bar"></div></div>
-<div class="smallrow"><span>0 km</span><strong>Meta: 2,00 km</strong></div>
+<button id="start">▶ Iniciar</button><button id="pause" disabled>Ⅱ Pausar</button>
+<button id="soundBtn">🔊 Testar som</button><button id="reset">↻ Zerar</button>
 </div>
-
-<div class="metric">
-<div class="label">Cronômetro</div>
-<div class="value" id="timer">00:00</div>
-</div>
-
-<div class="metric">
-<div class="label">Ritmo médio</div>
-<div class="value" id="pace">--:--</div>
-<div class="unit">min/km</div>
-</div>
-
-<div class="metric">
-<div class="label">Velocidade atual</div>
-<div class="value" id="speed">0.0</div>
-<div class="unit">km/h</div>
-</div>
-</div>
+<p id="status" role="status">Toque em Iniciar e espere o bipe de largada antes de correr.</p>
 </section>
-
 <section class="card">
-<div class="actions">
-<button id="start">▶ START</button>
-<button id="pause" class="secondary" disabled>Ⅱ PAUSAR</button>
-<button id="resume" class="secondary" disabled>▶ CONTINUAR</button>
-<button id="reset" class="danger">↻ ZERAR</button>
-</div>
-<p class="status" id="status">Pronto. Toque em START e permita o acesso à localização.</p>
+<div id="result">Aguardando a corrida…</div>
+<button id="shareBtn" class="wide">📤 Compartilhar resultado</button>
+<p>Aumente o volume de mídia ao máximo. Deixe esta página aberta e a tela ligada. GPS de celular tem margem de erro: prefira uma pista ou volta grande, em área aberta. Para o resultado oficial, vale a medição da banca.</p>
 </section>
-
-<section class="card">
-<div class="label" style="text-align:center;margin-bottom:10px">Resultado dos 2 quilômetros</div>
-<div class="result" id="result">Aguardando a corrida…</div>
-<button id="soundBtn" class="secondary">🔊 TESTAR AVISO SONORO</button>
-<button id="shareBtn" class="secondary">📤 COMPARTILHAR RESULTADO</button>
-</section>
-
-<section class="card">
-<p class="note"><strong>Importante:</strong> mantenha o GPS e a tela ativos durante a corrida. O cálculo usa a localização do celular e pode variar conforme o sinal. Permita localização precisa e, se possível, deixe o navegador aberto em primeiro plano. O aviso toca ao atingir 2 km e informa se o tempo ficou abaixo ou acima de 12 minutos.</p>
-</section>
-
 </main>
-
 <script>
 (() => {
-const TARGET=2000, LIMIT=12*60*1000;
-const $=id=>document.getElementById(id);
+const TARGET=2000, LIMIT=720000, $=id=>document.getElementById(id);
+let watchId=null, state='idle', elapsed=0, startedAt=0, distance=0, speed=0;
+let anchor=null, prev=null, jumps=0, km1=false, late=false, ctx=null, out=null, lock=null;
 
-let watchId=null;
-let running=false;
-let finished=false;
-let elapsed=0;
-let startedAt=0;
-let distance=0;
-let lastPos=null;
-let lastAcceptedAt=0;
-let audioCtx=null;
-let currentSpeed=0;
+const time=()=>elapsed+(state==='running'?Date.now()-startedAt:0);
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const num=(n,d)=>n.toFixed(d).replace('.',',');
+const status=s=>$('status').textContent=s;
 
-const fmtTime=ms=>{
-let s=Math.floor(ms/1000);
-let m=Math.floor(s/60);
-let r=s%60;
-return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0');
-};
-
-const fmtPace=ms=>{
-let total=Math.round(ms/60000);
-return String(Math.floor(total)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
-};
-
-function currentElapsed(){
-return elapsed+(running?Date.now()-startedAt:0);
+/* SOM: onda quadrada + compressor = máximo volume que o navegador permite */
+function audio(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  if(navigator.audioSession)navigator.audioSession.type='playback';
+  if(!ctx){
+    ctx=new C();
+    out=ctx.createDynamicsCompressor();
+    out.threshold.value=-10; out.ratio.value=12;
+    out.connect(ctx.destination);
+  }
+  if(ctx.state!=='running')ctx.resume();
+}
+function beep(freqs,len=.3){
+  audio(); if(!ctx)return;
+  freqs.forEach((f,i)=>{
+    const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+.05+i*(len+.08);
+    o.type='square'; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(1,t+.01);
+    g.gain.setValueAtTime(1,t+len-.03);
+    g.gain.linearRampToValueAtTime(0,t+len);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t+len);
+  });
+  if(navigator.vibrate)navigator.vibrate([400,150,400,150,800]);
+}
+function say(text,delay=0){
+  if(!window.speechSynthesis)return;
+  setTimeout(()=>{
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='pt-BR'; u.volume=1;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  },delay);
 }
 
+async function keepAwake(){
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+}
 function render(){
-$('distance').textContent=(distance/1000).toFixed(2);
-$('timer').textContent=fmtTime(currentElapsed());
-$('bar').style.width=Math.min(100,distance/TARGET*100)+'%';
-$('pace').textContent=distance>0?fmtPace(currentElapsed()/(distance/1000)):'--:--';
-$('speed').textContent=currentSpeed.toFixed(1);
+  const t=time();
+  $('distance').textContent=num(distance/1000,2);
+  $('bar').value=distance;
+  $('timer').textContent=fmt(t);
+  $('pace').textContent=distance>50?fmt(t/(distance/1000)):'--:--';
+  $('speed').textContent=num(speed*3.6,1);
+  $('pause').disabled=!(state==='running'||state==='paused');
+  $('pause').textContent=state==='paused'?'▶ Continuar':'Ⅱ Pausar';
+  $('start').disabled=state!=='idle';
 }
-
-function status(s){
-$('status').textContent=s;
-}
-
-function sound(){
-try{
-const Ctx=window.AudioContext||window.webkitAudioContext;
-if(!Ctx){status('Áudio não suportado neste navegador.');return;}
-audioCtx=audioCtx||new Ctx();
-if(audioCtx.state==='suspended')audioCtx.resume();
-
-[0,0.25,0.5].forEach((delay,i)=>{
-const osc=audioCtx.createOscillator();
-const gain=audioCtx.createGain();
-osc.type='sine';
-osc.frequency.value=i===1?1100:880;
-gain.gain.setValueAtTime(0.0001,audioCtx.currentTime+delay);
-gain.gain.exponentialRampToValueAtTime(.35,audioCtx.currentTime+delay+.02);
-gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+delay+.19);
-osc.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start(audioCtx.currentTime+delay);
-osc.stop(audioCtx.currentTime+delay+.2);
-});
-
-if(navigator.vibrate)navigator.vibrate([250,120,250,120,500]);
-}catch(e){
-status('Não foi possível reproduzir o som. Verifique o volume do celular.');
-}
-}
-
 function stopGPS(){
-if(watchId!==null){
-navigator.geolocation.clearWatch(watchId);
-watchId=null;
+  if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+  watchId=null;
+  if(lock){lock.release().catch(()=>{});lock=null}
 }
+function watch(){
+  anchor=prev=null; jumps=0; keepAwake();
+  watchId=navigator.geolocation.watchPosition(onPosition,onError,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
 }
-
-function finish(){
-if(finished)return;
-finished=true;
-running=false;
-elapsed=currentElapsed();
-stopGPS();
-render();
-
-const under=elapsed<LIMIT;
-
-$('result').textContent=under?
-'APROVADO NO TEMPO: abaixo de 12 minutos!':
-'ACIMA DO LIMITE: 12 minutos ou mais.';
-
-$('result').className='result '+(under?'good':'bad');
-
-status('Meta de 2 km concluída em '+fmtTime(elapsed)+'.');
-
-$('start').disabled=true;
-$('pause').disabled=true;
-$('resume').disabled=true;
-
-sound();
+function meters(a,b){
+  const r=Math.PI/180;
+  const x=Math.sin((b.latitude-a.latitude)*r/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin((b.longitude-a.longitude)*r/2)**2;
+  return 12742000*Math.asin(Math.sqrt(x));
 }
 
-function haversine(a,b){
-const rad=x=>x*Math.PI/180;
-const R=6371000;
-const dLat=rad(b.latitude-a.latitude);
-const dLon=rad(b.longitude-a.longitude);
-const x=Math.sin(dLat/2)**2+
-Math.cos(rad(a.latitude))*Math.cos(rad(b.latitude))*
-Math.sin(dLon/2)**2;
-return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+function onPosition({coords:c,timestamp}){
+  if(state==='waiting'){
+    if(c.accuracy>25){status('Melhorando o sinal ('+Math.round(c.accuracy)+' m)… espere parado.');return}
+    state='running'; startedAt=Date.now();
+    beep([1500,1500,2500]); say('Vai!',1200);
+  }
+  if(state!=='running')return;
+  if(c.accuracy>35){status('Sinal fraco ('+Math.round(c.accuracy)+' m). Vá para área aberta.');return}
+
+  const p={latitude:c.latitude,longitude:c.longitude,t:timestamp,v:Number.isFinite(c.speed)&&c.speed>=0?c.speed:null};
+  if(!prev){anchor=prev=p;render();return}
+  const dt=(p.t-prev.t)/1000;
+  if(dt<=0)return;
+  let add=0;
+
+  if(p.v!==null&&prev.v!==null&&dt<=5&&p.v<8){
+    /* velocidade do GPS (efeito Doppler): acompanha curvas e voltas */
+    speed=(p.v+prev.v)/2;
+    if(speed>.7)add=speed*dt;
+    anchor=p; jumps=0;
+  }else{
+    /* sem velocidade: soma por posição, ignorando tremidas menores que a margem de erro */
+    const d=meters(anchor,p), v=d/((p.t-anchor.t)/1000);
+    if(v>8){
+      if(++jumps>=3){anchor=p;jumps=0}
+      prev=p;return;
+    }
+    jumps=0;
+    if(d>=Math.max(6,c.accuracy*1.5)){add=d;speed=v;anchor=p}
+    else if(p.t-anchor.t>8000)speed=0;
+  }
+  prev=p;
+
+  const before=distance;
+  distance+=add;
+  status('GPS ativo, precisão de '+Math.round(c.accuracy)+' m');
+  if(distance>=TARGET){finish(add?(distance-TARGET)/add*Math.min(dt,5)*1000:0);return}
+  if(!km1&&before<1000&&distance>=1000){km1=true;beep([2000,2000]);say('Um quilômetro. Tempo: '+Math.floor(time()/60000)+' minutos e '+Math.floor(time()/1000)%60+' segundos',900)}
+  render();
 }
 
-function onPosition(pos){
-if(!running||finished)return;
-
-const c=pos.coords;
-const now=Date.now();
-
-if(c.accuracy>35){
-status('GPS impreciso ('+Math.round(c.accuracy)+' m). Procurando sinal melhor…');
-return;
+function finish(over){
+  elapsed=time()-over; state='done'; distance=TARGET; stopGPS();
+  const ok=elapsed<LIMIT;
+  $('result').textContent=ok?'✅ APROVADO: abaixo de 12 minutos!':'❌ Acima do limite: 12 minutos ou mais.';
+  $('result').style.color=ok?'var(--green)':'var(--red)';
+  status('2 km concluídos em '+fmt(elapsed)+'.');
+  beep(ok?[1600,2000,2500,3000,3000]:[2500,1800,1200,900],.4);
+  say(ok?'Dois quilômetros. Aprovado!':'Dois quilômetros. Acima do tempo.',2800);
+  render();
+}
+function onError(e){
+  status(e.code===1?'Localização negada. Libere nas configurações do navegador.':'Sem sinal de GPS. Vá para uma área aberta.');
+  if(e.code===1){stopGPS();state='idle';render()}
 }
 
-let calculatedSpeed=null;
-
-if(lastPos){
-const delta=haversine(lastPos,c);
-const seconds=Math.max((now-lastAcceptedAt)/1000,1);
-
-if(delta>0.8 && delta/seconds<7.5){
-distance+=delta;
-calculatedSpeed=(delta/seconds)*3.6;
-}
-}
-
-if(c.speed!==null && c.speed!==undefined &&
-Number.isFinite(c.speed) && c.speed>=0){
-currentSpeed=c.speed*3.6;
-}else if(calculatedSpeed!==null){
-currentSpeed=calculatedSpeed;
-}
-
-lastPos={latitude:c.latitude,longitude:c.longitude};
-lastAcceptedAt=now;
-
-render();
-status('GPS ativo • precisão aproximada de '+Math.round(c.accuracy)+' m');
-
-if(distance>=TARGET)finish();
-}
-
-function onError(err){
-const messages={
-1:'Permissão de localização negada. Libere a localização para este site nas configurações do navegador.',
-2:'Sinal de GPS indisponível. Vá para uma área aberta e tente novamente.',
-3:'Tempo esgotado ao obter GPS. Verifique a localização.'
+$('start').onclick=()=>{
+  if(!navigator.geolocation)return status('Este navegador não tem geolocalização.');
+  audio(); say(' ');
+  state='waiting'; status('Buscando GPS… espere o bipe para correr.');
+  watch(); render();
 };
-status(messages[err.code]||'Erro ao acessar o GPS.');
-}
-
-function start(){
-if(!navigator.geolocation){
-status('Este navegador não oferece geolocalização.');
-return;
-}
-
-try{
-const Ctx=window.AudioContext||window.webkitAudioContext;
-if(Ctx){
-audioCtx=audioCtx||new Ctx();
-audioCtx.resume();
-}
-}catch(e){}
-
-if(!running){
-running=true;
-startedAt=Date.now();
-lastPos=null;
-lastAcceptedAt=0;
-
-$('start').disabled=true;
-$('pause').disabled=false;
-$('resume').disabled=true;
-
-status('Buscando sinal GPS… comece a correr quando a distância começar a atualizar.');
-
-watchId=navigator.geolocation.watchPosition(
-onPosition,
-onError,
-{enableHighAccuracy:true,maximumAge:0,timeout:20000}
-);
-}
-}
-
-function pause(){
-if(!running)return;
-
-elapsed=currentElapsed();
-running=false;
-stopGPS();
-lastPos=null;
-
-$('pause').disabled=true;
-$('resume').disabled=false;
-
-status('Pausado. Toque em CONTINUAR para retomar.');
-render();
-}
-
-function resume(){
-if(running||finished)return;
-
-running=true;
-startedAt=Date.now();
-lastPos=null;
-lastAcceptedAt=0;
-
-$('pause').disabled=false;
-$('resume').disabled=true;
-
-status('Retomando GPS…');
-
-watchId=navigator.geolocation.watchPosition(
-onPosition,
-onError,
-{enableHighAccuracy:true,maximumAge:0,timeout:20000}
-);
-}
-
-function reset(){
-stopGPS();
-running=false;
-finished=false;
-elapsed=0;
-startedAt=0;
-distance=0;
-lastPos=null;
-lastAcceptedAt=0;
-currentSpeed=0;
-
-$('start').disabled=false;
-$('pause').disabled=true;
-$('resume').disabled=true;
-
-$('result').textContent='Aguardando a corrida…';
-$('result').className='result';
-
-status('Pronto. Toque em START e permita o acesso à localização.');
-render();
-}
-
-/* COMPARTILHAMENTO DOS DADOS DA CORRIDA */
-
-async function shareResult(){
-
-const totalTime=currentElapsed();
-
-if(distance<=0 && totalTime<=0){
-status('Faça uma corrida antes de compartilhar o resultado.');
-return;
-}
-
-const km=(distance/1000).toFixed(2).replace('.',',');
-const pace=distance>0?
-fmtPace(totalTime/(distance/1000)):'--:--';
-
-const averageSpeed=totalTime>0?
-(distance/1000)/(totalTime/3600000):0;
-
-let outcome;
-
-if(distance>=TARGET){
-outcome=totalTime<LIMIT?
-'APROVADO — abaixo de 12 minutos!':
-'ACIMA DO LIMITE — 12 minutos ou mais.';
-}else{
-outcome='Corrida parcial — meta de 2 km não concluída.';
-}
-
-const shareText=[
-'🏃 MEU RESULTADO — TAF 2 KM',
-'',
-'📍 Distância: '+km+' km',
-'⏱️ Tempo: '+fmtTime(totalTime),
-'⚡ Ritmo médio: '+pace+' min/km',
-'🚀 Velocidade média: '+averageSpeed.toFixed(1).replace('.',',')+' km/h',
-'🏁 Resultado: '+outcome,
-'📅 Data: '+new Date().toLocaleString('pt-BR'),
-'',
-'Treino registrado pelo TAF • CORRIDA 2 KM'
-].join('\n');
-
-try{
-
-if(navigator.share){
-await navigator.share({
-title:'Meu resultado — TAF 2 KM',
-text:shareText
+$('pause').onclick=()=>{
+  if(state==='running'){elapsed=time();state='paused';speed=0;stopGPS();status('Pausado.')}
+  else{state='running';startedAt=Date.now();watch();status('Retomando…')}
+  render();
+};
+$('reset').onclick=()=>{
+  if((state==='running'||state==='paused')&&!confirm('Zerar a corrida?'))return;
+  stopGPS(); state='idle'; elapsed=distance=speed=0; km1=late=false;
+  $('result').textContent='Aguardando a corrida…'; $('result').style.color='';
+  status('Toque em Iniciar e espere o bipe de largada.'); render();
+};
+$('soundBtn').onclick=()=>{beep([1600,2000,2500]);say('Teste de som',1300)};
+$('shareBtn').onclick=async()=>{
+  const t=time();
+  if(!distance)return status('Faça uma corrida antes de compartilhar.');
+  const text=['🏃 TAF 2 KM','📍 '+num(distance/1000,2)+' km','⏱️ '+fmt(t),'⚡ '+fmt(t/(distance/1000))+' min/km',
+    distance<TARGET?'Corrida parcial':t<LIMIT?'✅ Aprovado':'❌ Acima do limite','📅 '+new Date().toLocaleString('pt-BR')].join('\n');
+  try{
+    if(navigator.share)await navigator.share({text});
+    else{await navigator.clipboard.writeText(text);status('Resultado copiado!')}
+  }catch(e){if(e.name!=='AbortError')status('Não foi possível compartilhar.')}
+};
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&(state==='running'||state==='waiting'))keepAwake();
 });
-
-}else if(navigator.clipboard && window.isSecureContext){
-await navigator.clipboard.writeText(shareText);
-status('Resultado copiado! Cole no WhatsApp ou na rede social.');
-
-}else{
-window.prompt('Copie o resultado da corrida:',shareText);
-}
-
-}catch(err){
-if(err.name!=='AbortError'){
-status('Não foi possível compartilhar. Tente novamente.');
-}
-}
-}
-
-/* BOTÕES */
-
-$('start').addEventListener('click',start);
-$('pause').addEventListener('click',pause);
-$('resume').addEventListener('click',resume);
-$('reset').addEventListener('click',reset);
-$('soundBtn').addEventListener('click',sound);
-$('shareBtn').addEventListener('click',shareResult);
-
 setInterval(()=>{
-if(running)render();
+  if(state!=='running')return;
+  if(prev&&Date.now()-prev.t>6000)speed=0;
+  if(!late&&time()>=LIMIT){late=true;beep([900,900,900],.5);say('Doze minutos',1900)}
+  render();
 },250);
-
 render();
-
 })();
 </script>
 </body>
